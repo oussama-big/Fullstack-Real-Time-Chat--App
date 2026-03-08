@@ -1,0 +1,42 @@
+
+services:
+  # 1. La Base de Données MySQL
+  mysql-db:
+    image: mysql:8.0
+    container_name: chat-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: chatdb
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # 2. Le Backend (Spring Boot)
+  backend:
+    build: 
+      context: ./demo # Indique où se trouve le Dockerfile du backend
+    container_name: chat-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-db
+    environment:
+      # On connecte le backend au conteneur MySQL (au lieu de localhost)
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/chatdb?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+
+  # 3. Le Frontend (React)
+  frontend:
+    build: 
+      context: ./react-chat-frontend # Indique où se trouve le Dockerfile du frontend
+    container_name: chat-frontend
+    restart: always
+    ports:
+      - "80:80" # Accessible sur http://localhost (sans port)
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
