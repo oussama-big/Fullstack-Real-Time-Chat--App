@@ -21,7 +21,7 @@ public class AuthController {
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
 
-    // Route pour S'INSCRIRE
+
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@RequestBody User request) {
 
@@ -30,28 +30,22 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Erreur : Cet email est déjà utilisé !");
         }
 
-        // 2. Vérifier si le PSEUDO existe déjà
         User existingUser = userRepository.findByUsername(request.getUsername()).orElse(null);
         if (existingUser != null) {
             return ResponseEntity.badRequest().body("Erreur : Ce pseudo est déjà pris !");
         }
         
-        // NOTE: Dans un vrai projet, on "hashe" le mot de passe ici. Pour l'instant on fait simple.
         
-        // On sauvegarde le nouveau compte
         request.setOnline(false);
         userRepository.save(request);
 
-        // On annonce à tous les clients connectés qu'un nouveau compte existe
         messagingTemplate.convertAndSend("/topic/users", request);
 
         return ResponseEntity.ok("Utilisateur enregistré avec succès !");
     }
 
-    // Route pour SE CONNECTER PAR EMAIL
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@RequestBody User loginRequest) {
-        // LA CORRECTION EST ICI : On cherche par Email au lieu du Pseudo !
         User foundUser = userRepository.findByEmail(loginRequest.getEmail()).orElse(null);
         
         if (foundUser!=null && foundUser.getPassword().equals(loginRequest.getPassword())) {

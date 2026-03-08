@@ -30,7 +30,7 @@ public class User {
     private String email;
     
     @Lob
-    @Column(columnDefinition = "LONGTEXT") // Obligatoire car une image Base64 est un texte très très long !
+    @Column(columnDefinition = "LONGTEXT") 
     private String profilePic;
 
     @Column(name = "is_online")

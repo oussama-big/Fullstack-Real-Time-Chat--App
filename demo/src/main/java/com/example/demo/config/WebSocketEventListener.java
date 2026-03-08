@@ -18,21 +18,21 @@ public class WebSocketEventListener {
     @Autowired
     private UserRepository userRepository;
 
-    // Cette fonction se déclenche TOUTE SEULE quand le tuyau WebSocket est cassé (ex: onglet fermé)
+
     @EventListener
     public void handleWebSocketDisconnectListener(SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         
-        // On va chercher dans les "poches" de la session qui c'était
+      
         String username = (String) headerAccessor.getSessionAttributes().get("username");
         
         if (username != null) {
-            // S'il est trouvé, on le met HORS LIGNE
+            
             userRepository.findByUsername(username).ifPresent(user -> {
                 user.setOnline(false);
                 userRepository.save(user);
                 
-                // On avertit tous les autres utilisateurs !
+                
                 messagingTemplate.convertAndSend("/topic/users", user);
             });
         }

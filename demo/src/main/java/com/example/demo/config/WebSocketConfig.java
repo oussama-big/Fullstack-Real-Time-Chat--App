@@ -23,14 +23,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // 2. Le haut-parleur : Les messages envoyés à /topic sont diffusés à tous
         registry.enableSimpleBroker("/topic");
         
-        // 3. La boîte de réception : Les messages de React vers Spring doivent commencer par /app
         registry.setApplicationDestinationPrefixes("/app");
     }
 
-    // --- CORRECTION POUR LES IMAGES ---
+    
     
     // Étape 1 : On augmente la limite de STOMP (le protocole de messagerie)
     @Override

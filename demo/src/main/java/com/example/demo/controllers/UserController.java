@@ -34,20 +34,18 @@ public class UserController {
         return userRepository.findAll();
     }
     
-    // NOUVEAU : Route pour mettre à jour le profil (Email + Photo)
     @Transactional
     @PutMapping("/{username}")
     public ResponseEntity<?> updateUserProfile(@PathVariable String username, @RequestBody User updatedData) {
-        User user = userRepository.findByUsername(username).orElse(null); // Assurez-vous d'avoir cette méthode dans UserRepository
+        User user = userRepository.findByUsername(username).orElse(null); 
         
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
 
-        // On met à jour l'email et la photo
+        
         user.setEmail(updatedData.getEmail());
         user.setProfilePic(updatedData.getProfilePic());
-        //user.setUsername(updatedData.getUsername());
         
         
         userRepository.save(user);

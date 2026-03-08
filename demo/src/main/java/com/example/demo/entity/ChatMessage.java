@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class ChatMessage {
 
-    @Id // THIS IS MANDATORY!
+    @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
